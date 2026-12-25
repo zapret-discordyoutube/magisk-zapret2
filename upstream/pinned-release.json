@@ -1,14 +1,14 @@
 {
-  "tag": "v1.0.7",
-  "source_commit": "038c97e5819df10f8e8c22a2f1fffe57f2f7379b",
+  "tag": "v1.0.9",
+  "source_commit": "7ed891086e276c9b749825d4d4b4d4e23180a593",
   "assets": {
     "archive": {
-      "name": "zapret2-v1.0.7.tar.gz",
-      "sha256": "547a5dce3f4820721a425680ea3f7f3971b7e9c772b8c795dd2d623148da0928"
+      "name": "zapret2-v1.0.9.tar.gz",
+      "sha256": "00144e38f19ad1a82e5671310fcf854f0a27a7af3a17e2038b027336eb8caac6"
     },
     "checksums": {
       "name": "sha256sum.txt",
-      "sha256": "cb5dee44baa75b0b0095782b8daa2ca341f1005bad2458ff043b1d2ef1a09cbd"
+      "sha256": "53ebde5b1bbb0cfad399b5cfbac6ade9d7137b03ccf55070bdd507bab79c741e"
     }
   }
 }

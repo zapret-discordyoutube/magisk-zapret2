@@ -315,7 +315,7 @@ SHA-256 всего файла, а не поиском по имени.
 - `--ipset-exclude=...`.
 
 `--filter-l7` принимает полный набор имён протоколов, опубликованный проверенной
-версией upstream `v1.0.7`: `all`, `unknown`, `known`, `http`, `tls`, `dtls`,
+версией upstream `v1.0.9`: `all`, `unknown`, `known`, `http`, `tls`, `dtls`,
 `quic`, `wireguard`, `dht`, `discord`, `stun`, `xmpp`, `dns`, `mtproto`, `bt`,
 `utp_bt`. Несколько имён разделяются запятыми. L7-фильтр уточняет транспортный
 фильтр и сам по себе не делает профиль смешанным: например,
@@ -340,6 +340,25 @@ SHA-256 всего файла, а не поиском по имени.
 - `udp2icmp` получил необязательные аргументы `cgnat` и `id_lifetime`; они
   передаются в `--lua-desync` без разбора.
 - `init.d` и ограничение длины фильтра WinDivert к Android не относятся.
+
+### Ревизия грамматики upstream v1.0.9 (2026-12-25)
+
+Сравнение `v1.0.7..v1.0.9` (исходники `nfq2/`, `lua/`, `docs/changes.txt`);
+имена L7-протоколов и полезных нагрузок не менялись:
+
+- `--applist`, `--filter-applist`, `--filter-applist-neg`, `--filter-app-status`
+  собираются только в `winws2` (`HAS_APPLIST` включён лишь для Cygwin). Пресет с
+  ними отклоняется кодом `WINDOWS_OPTION_FORBIDDEN`.
+- `--interpreter` отключает песочницу и перехват трафика. В пресете он остаётся
+  запрещённым (`UNKNOWN_OPTION`).
+- Аргументы `--lua-desync` понимают префикс `-#имя` (отрицательная длина блоба),
+  экранирование — `\-#`; появилась функция `wssize_fixer`. Компилятор передаёт
+  их бинарнику без разбора.
+- `nfqws2` предупреждает о пустом фильтре не последнего профиля. Валидатор такой
+  профиль отклоняет раньше (`PROFILE_FILTER_MISSING`).
+- Автосписки без conntrack запрещены; в пресетах Android автосписков нет.
+- `rst` без `dir` теперь действует только на исходящие пакеты (раньше `any`).
+  Поставляемые пресеты и каталоги `rst` не используют.
 
 Профиль ДОЛЖЕН иметь хотя бы один явный положительный фильтр. Намеренный профиль
 для всего TCP или UDP задаётся явно (`--filter-tcp=*` или `--filter-udp=*`), а не
@@ -1030,9 +1049,9 @@ TCP-, UDP- и L7-профиля.
   <https://github.com/bol-van/zapret2/releases/latest>
 - Upstream `nfqws2`: `--new` начинает новый профиль, `--name` задаёт имя, а
   `--skip` игнорирует профиль; CI читает manual выбранного release:
-  <https://github.com/bol-van/zapret2/blob/v1.0.7/docs/manual.md>
+  <https://github.com/bol-van/zapret2/blob/v1.0.9/docs/manual.md>
 - Upstream `nfqws2`: `@config_file` явно не поддерживается Android-сборкой;
   Android использует собственный compiler + launcher:
-  <https://github.com/bol-van/zapret2/blob/v1.0.7/docs/manual.md#общие-принципы-задания-параметров>
+  <https://github.com/bol-van/zapret2/blob/v1.0.9/docs/manual.md#общие-принципы-задания-параметров>
 - Формат именованных профилей, используемый исходными winws2-пресетами:
   <https://git2.zapret.moe/zapretdiscordyoutube/zapretgui/tree/eb98b501acd22623d1570be28574c0110f10df11/src/presets/builtin/winws2>

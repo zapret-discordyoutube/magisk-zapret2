@@ -101,6 +101,15 @@ grep -Fq 'not starting a second one' "$TMP/err" || fail "the server-wide refusal
 STUB_ANSWER=TIMEOUT bash -c '. "$1"; zapret2_build_lock 2>/dev/null && exit 9
     flock -n "$ZAPRET2_BUILD_LOCK_FILE" true' _ "$HELPER" ||
     fail "a refused build kept this machine's lock"
+# The helper ends right after its answer; a build that reads it late (busy
+# machine) must still see it.
+for _ in 1 2 3; do
+    if STUB_ANSWER=TIMEOUT bash -c '. "$1"
+        read() { sleep 0.2; builtin read "$@"; }
+        zapret2_build_lock 2>/dev/null' _ "$HELPER"; then
+        fail "a refusal read late was lost and the build started"
+    fi
+done
 for answer in UNAVAILABLE SILENT; do
     STUB_ANSWER=$answer take_lock 2>"$TMP/err" ||
         fail "an unreachable server-wide lock ($answer) stopped the build"

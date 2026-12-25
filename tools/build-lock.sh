@@ -66,16 +66,19 @@ zapret2_build_lock() {
 # Server-wide lock (us2-build-lock hold): held by a helper process while this
 # build process ($$) lives; its answers arrive line by line.
 zapret2_shared_build_lock() {
-    local state rest
+    local state rest zapret2_us2_answers
     # fd 9 (this machine's lock) is closed in the helper: it must not keep the
     # local lock after the build itself has exited.
-    coproc ZAPRET2_US2_LOCK {
-        exec 9<&-
+    # Not a coproc: bash closes a coproc's descriptors as soon as it exits, so
+    # the answer of a helper that ends at once (TIMEOUT) could be lost before it
+    # was read, and the build went on beside the other one.
+    exec {zapret2_us2_answers}< <(
+        exec 9<&- </dev/null
         US2_BUILD_LOCK_WAIT=${ZAPRET2_BUILD_LOCK_WAIT:-5400} \
             us2-build-lock hold "$$" "magisk-zapret2-$(basename "$0")-$$"
-    }
+    )
     state=""
-    while IFS=' ' read -r state rest <&"${ZAPRET2_US2_LOCK[0]}"; do
+    while IFS=' ' read -r state rest <&"$zapret2_us2_answers"; do
         case "$state" in
             WAIT)
                 printf 'Another heavy build on this server is running (%s); waiting up to %s s...\n' \

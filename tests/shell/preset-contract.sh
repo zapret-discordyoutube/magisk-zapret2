@@ -278,6 +278,23 @@ validate_candidate >/dev/null || fail "v1.0.7 udp2icmp cgnat arguments were reje
 # --wf-priority exists only in winws2.
 printf '%s\n' '--wf-priority=5' > "$candidate"
 assert_invalid_code WINDOWS_OPTION_FORBIDDEN validate_candidate
+# v1.0.9: application lists exist only in winws2; --interpreter turns off the
+# sandbox and the interception, so a preset must never carry it.
+for option in '--applist=web:chrome.exe' '--filter-applist=web' '--filter-applist-neg=1' '--filter-app-status=known'; do
+    write_valid_candidate
+    sed -i "/^--filter-tcp=/a $option" "$candidate"
+    assert_invalid_code WINDOWS_OPTION_FORBIDDEN validate_candidate
+done
+write_valid_candidate
+sed -i '/^--filter-tcp=/i --interpreter' "$candidate"
+assert_invalid_code UNKNOWN_OPTION validate_candidate
+# v1.0.9 "-#blob" argument prefix and wssize_fixer pass through to the binary.
+write_valid_candidate
+sed -i 's/--lua-desync=pass/--lua-desync=wssize_fixer:wsize=1:scale=6:cutoff=n4/' "$candidate"
+validate_candidate >/dev/null || fail "v1.0.9 wssize_fixer was rejected"
+write_valid_candidate
+sed -i 's/--lua-desync=pass/--lua-desync=multisplit:pos=1:seqovl=-#fake_default_tls/' "$candidate"
+validate_candidate >/dev/null || fail "v1.0.9 -# argument prefix was rejected"
 
 printf '%s\n' '--ipcache-hostname=0' > "$candidate"
 assert_invalid_code FORBIDDEN_IPCACHE_OPTION validate_candidate
